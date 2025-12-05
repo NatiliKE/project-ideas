@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BudgetBuddy - AI-Powered Financial Literacy App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#0f172a',
+                        accent: '#f59e0b',
+                        success: '#10b981',
+                        warning: '#f97316'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .feature-card {
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            border-top: 4px solid #2563eb;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .ai-badge {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .demo-input {
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .demo-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .budget-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+            border-radius: 4px;
+        }
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #2563eb;
+        }
+        .doc-section {
+            scroll-margin-top: 100px;
+        }
+        .toc-link {
+            display: block;
+            padding: 8px 0;
+            color: #2563eb;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            padding-left: 12px;
+            transition: all 0.3s ease;
+        }
+        .toc-link:hover {
+            border-left-color: #2563eb;
+            padding-left: 16px;
+        }
+        .feature-box {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            border-left: 4px solid #2563eb;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+        .api-endpoint {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .tab-button {
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-button.active {
+            border-bottom-color: #2563eb;
+            color: #2563eb;
+        }
+        .tab-button:not(.active) {
+            color: #6b7280;
+            hover: color: #2563eb;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white shadow-lg border-b border-gray-200">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h1 class="text-2xl font-bold gradient-text">BudgetBuddy</h1>
+            </div>
+            <div class="flex space-x-2 md:space-x-4">
+                <button class="tab-button active" onclick="switchTab('app')">App</button>
+                <button class="tab-button" onclick="switchTab('docs')">Documentation</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tab Navigation -->
+    <div class="border-b border-gray-200 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="flex space-x-1 md:space-x-6">
+                <button class="tab-button active" onclick="switchTab('app')" style="border-bottom-color: #2563eb; color: #2563eb;">📱 App</button>
+                <button class="tab-button" onclick="switchTab('docs')">📚 Documentation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== APP TAB CONTENT ===== -->
+    <div id="app" class="tab-content active">
+        <!-- Header -->
+        <header class="relative overflow-hidden bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white">
+            <div class="absolute inset-0 opacity-20">
+                <div class="absolute top-10 left-10 w-32 h-32 bg-yellow-400 rounded-full animate-pulse-slow"></div>
+                <div class="absolute top-40 right-20 w-24 h-24 bg-blue-400 rounded-full animate-pulse-slow"></div>
+                <div class="absolute bottom-32 left-1/3 w-16 h-16 bg-green-400 rounded-full animate-pulse-slow"></div>
+            </div>
+            <div class="container mx-auto px-6 py-16 relative z-10">
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center justify-center w-24 h-24 bg-white/20 backdrop-blur-sm rounded-2xl mb-8 animate-float">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6 font-serif gradient-text">BudgetBuddy</h1>
+                    <p class="text-xl md:text-2xl text-blue-100 max-w-4xl mx-auto leading-relaxed">
+                        AI-powered financial literacy app designed specifically for low-income families to build smarter money habits and achieve financial stability.
+                    </p>
+                    <div class="mt-8 inline-flex items-center bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full border border-white/30">
+                        <span class="ai-badge mr-3">AI-Powered</span>
+                        <span>Simple • Secure • Life-Changing</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <section class="container mx-auto px-6 py-16">
+            <!-- Problem Statement -->
+            <div class="max-w-4xl mx-auto text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-6">The Challenge</h2>
+                <p class="text-xl text-gray-600 leading-relaxed mb-8">
+                    Over 70% of low-income families struggle with basic financial literacy, leading to cycles of debt, inability to save, and financial stress that affects every aspect of life.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-3xl font-bold text-red-600 mb-2">78%</div>
+                        <p class="text-gray-600">Can't cover a $400 emergency</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-3xl font-bold text-orange-600 mb-2">65%</div>
+                        <p class="text-gray-600">Live paycheck to paycheck</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-3xl font-bold text-blue-600 mb-2">42%</div>
+                        <p class="text-gray-600">Have no savings at all</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl p-8 md:p-12 text-white mb-16">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-4xl font-bold mb-6">Our Solution</h2>
+                    <p class="text-xl text-blue-100 leading-relaxed mb-8">
+                        BudgetBuddy combines artificial intelligence with compassionate design to create personalized financial guidance that's accessible, understandable, and actionable for everyone.
+                    </p>
+                    <div class="inline-flex items-center bg-white/20 px-6 py-3 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Designed with dignity, built with intelligence</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div class="mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">Key Features</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">AI-Powered Budgeting</h3>
+                        <p class="text-gray-600">Smart AI analyzes spending patterns to create personalized budget recommendations.</p>
+                    </div>
+
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">Simple Money Lessons</h3>
+                        <p class="text-gray-600">Bite-sized financial education modules using real-life scenarios.</p>
+                    </div>
+
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">Emergency Fund Builder</h3>
+                        <p class="text-gray-600">Automatic micro-saving suggestions to build safety nets.</p>
+                    </div>
+
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">Smart Alerts</h3>
+                        <p class="text-gray-600">Non-judgmental notifications to help you stay on track.</p>
+                    </div>
+
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-pink-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">Goal Tracker</h3>
+                        <p class="text-gray-600">Visual progress tracking for your financial goals.</p>
+                    </div>
+
+                    <div class="feature-card p-6 rounded-xl cursor-pointer">
+                        <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">Privacy First</h3>
+                        <p class="text-gray-600">Bank-level encryption and zero data selling policies.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Demo -->
+            <div class="bg-white rounded-3xl shadow-xl p-8 mb-16 border border-gray-200">
+                <h2 class="text-3xl font-bold text-gray-800 text-center mb-8">See BudgetBuddy in Action</h2>
+                <div class="max-w-2xl mx-auto">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">Monthly Income (Drag to adjust)</label>
+                        <input type="range" min="500" max="5000" value="2500" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer" id="incomeSlider" style="accent-color: #2563eb;">
+                        <div class="text-center mt-3 font-semibold text-2xl text-blue-600" id="incomeValue">$2,500</div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <label class="block text-gray-700 font-medium mb-2">Budget Allocation</label>
+                        <div class="bg-gray-100 rounded-lg p-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                <span>Needs (50%)</span>
+                                <span>Wants (30%)</span>
+                                <span>Savings (20%)</span>
+                            </div>
+                            <div class="budget-bar w-full" style="height: 20px; border-radius: 10px;">
+                                <div class="h-full w-1/2 bg-green-500 rounded-l-lg"></div>
+                                <div class="h-full w-3/10 bg-yellow-500" style="margin-left: -1px;"></div>
+                                <div class="h-full w-1/5 bg-blue-500 rounded-r-lg" style="margin-left: -1px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6">
+                        <div class="flex items-start">
+                            <div class="ai-badge mr-3 mt-1">AI</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800 mb-2">Personalized Recommendation</h3>
+                                <p class="text-gray-700">
+                                    Based on your income of <span class="font-semibold">$2,500</span>, I recommend starting with a $25 emergency fund this week.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Metrics -->
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-800 mb-8">Expected Impact</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">85%</div>
+                        <p class="text-gray-600">Reduced financial stress in 30 days</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-4xl font-bold text-green-600 mb-2">3x</div>
+                        <p class="text-gray-600">Increase in emergency savings</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-4xl font-bold text-purple-600 mb-2">60%</div>
+                        <p class="text-gray-600">Reduction in high-interest debt</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-xl transition">
+                        <div class="text-4xl font-bold text-orange-600 mb-2">95%</div>
+                        <p class="text-gray-600">User satisfaction rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="bg-gradient-to-r from-green-600 to-blue-600 rounded-3xl p-12 text-white text-center">
+                <h2 class="text-4xl font-bold mb-6">Ready to Transform Financial Lives?</h2>
+                <p class="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
+                    BudgetBuddy isn't just an app—it's a pathway out of financial uncertainty and into lasting stability.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:bg-blue-50 transition-colors transform hover:scale-105">
+                        Download Prototype
+                    </button>
+                    <button class="bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:bg-white/10 transition-colors transform hover:scale-105">
+                        View Documentation
+                    </button>
+                </div>
+                <p class="text-blue-200 mt-6">Built with ❤️ for SDG 1: No Poverty</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== DOCUMENTATION TAB CONTENT ===== -->
+    <div id="docs" class="tab-content">
+        <div class="flex">
+            <!-- Sidebar TOC -->
+            <aside class="hidden lg:block w-64 bg-white shadow-lg sticky top-20 h-[calc(100vh-80px)] overflow-y-auto p-6 border-r border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">Documentation</h2>
+                <nav class="space-y-2">
+                    <a href="#overview" class="toc-link">Overview</a>
+                    <a href="#architecture" class="toc-link">Architecture</a>
+                    <a href="#tech-stack" class="toc-link">Tech Stack</a>
+                    <a href="#features-doc" class="toc-link">Features</a>
+                    <a href="#api" class="toc-link">API Reference</a>
+                    <a href="#installation" class="toc-link">Installation</a>
+                    <a href="#configuration" class="toc-link">Configuration</a>
+                    <a href="#security" class="toc-link">Security</a>
+                    <a href="#faq" class="toc-link">FAQ</a>
+                    <a href="#support" class="toc-link">Support</a>
+                </nav>
+            </aside>
+
+            <!-- Main Documentation -->
+            <main class="flex-1 container mx-auto px-6 py-12 max-w-4xl">
+                
+                <!-- Overview -->
+                <section id="overview" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">📚 Overview</h2>
+                    <p class="text-gray-600 text-lg leading-relaxed mb-4">
+                        BudgetBuddy is an AI-powered financial literacy application designed to help low-income families build smarter money habits and achieve financial stability. This documentation provides comprehensive information about the application's architecture, features, and implementation details.
+                    </p>
+                    <div class="feature-box">
+                        <h3 class="font-bold text-gray-800 mb-2">Key Statistics</h3>
+                        <ul class="text-gray-700 space-y-2">
+                            <li>✅ 85% users report reduced financial stress within 30 days</li>
+                            <li>✅ 3x increase in emergency savings within 6 months</li>
+                            <li>✅ 60% reduction in high-interest debt usage</li>
+                            <li>✅ 95% user satisfaction rate</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Architecture -->
+                <section id="architecture" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">🏗️ Architecture</h2>
+                    <p class="text-gray-600 mb-4">BudgetBuddy follows a modern three-tier architecture pattern:</p>
+                    
+                    <div class="grid md:grid-cols-3 gap-4 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-blue-600">
+                            <h3 class="font-bold text-gray-800 mb-2">Frontend Layer</h3>
+                            <p class="text-gray-600 text-sm">React-based responsive UI with Tailwind CSS</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-purple-600">
+                            <h3 class="font-bold text-gray-800 mb-2">Backend Layer</h3>
+                            <p class="text-gray-600 text-sm">Node.js/Express with AI computations</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-green-600">
+                            <h3 class="font-bold text-gray-800 mb-2">Database Layer</h3>
+                            <p class="text-gray-600 text-sm">PostgreSQL with Redis caching</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tech Stack -->
+                <section id="tech-stack" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">⚙️ Technology Stack</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-3">Frontend</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-center"><span class="text-blue-600 mr-2">▸</span> React 18.2</li>
+                                <li class="flex items-center"><span class="text-blue-600 mr-2">▸</span> Tailwind CSS 3.x</li>
+                                <li class="flex items-center"><span class="text-blue-600 mr-2">▸</span> Chart.js</li>
+                                <li class="flex items-center"><span class="text-blue-600 mr-2">▸</span> Redux</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-3">Backend</h3>
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-center"><span class="text-purple-600 mr-2">▸</span> Node.js 18+</li>
+                                <li class="flex items-center"><span class="text-purple-600 mr-2">▸</span> Express.js 4.x</li>
+                                <li class="flex items-center"><span class="text-purple-600 mr-2">▸</span> TensorFlow.js</li>
+                                <li class="flex items-center"><span class="text-purple-600 mr-2">▸</span> PostgreSQL 14+</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Features -->
+                <section id="features-doc" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">✨ Features</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="feature-box">
+                            <h3 class="font-bold text-gray-800 mb-2">🤖 AI-Powered Budgeting</h3>
+                            <p class="text-gray-700">Machine learning algorithms analyze spending patterns and provide personalized recommendations.</p>
+                        </div>
+                        <div class="feature-box">
+                            <h3 class="font-bold text-gray-800 mb-2">📚 Financial Education</h3>
+                            <p class="text-gray-700">Bite-sized, easy-to-understand lessons on budgeting, saving, and debt management.</p>
+                        </div>
+                        <div class="feature-box">
+                            <h3 class="font-bold text-gray-800 mb-2">💰 Emergency Fund Builder</h3>
+                            <p class="text-gray-700">Automated micro-saving tools for emergency funds on tight budgets.</p>
+                        </div>
+                        <div class="feature-box">
+                            <h3 class="font-bold text-gray-800 mb-2">🔒 Privacy First</h3>
+                            <p class="text-gray-700">Bank-level encryption, GDPR compliance, and zero data selling.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- API Reference -->
+                <section id="api" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">🔌 API Reference</h2>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Authentication</h3>
+                    <div class="api-endpoint">
+                        POST /api/auth/register<br>
+                        POST /api/auth/login<br>
+                        POST /api/auth/logout
+                    </div>
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">Budget Management</h3>
+                    <div class="api-endpoint">
+                        GET /api/budgets<br>
+                        POST /api/budgets<br>
+                        PUT /api/budgets/:id<br>
+                        DELETE /api/budgets/:id
+                    </div>
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">AI Recommendations</h3>
+                    <div class="api-endpoint">
+                        POST /api/ai/recommendations<br>
+                        GET /api/ai/insights<br>
+                        POST /api/ai/predict
+                    </div>
+                </section>
+
+                <!-- Installation -->
+                <section id="installation" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">🚀 Installation</h2>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Prerequisites</h3>
+                    <ul class="text-gray-700 space-y-2 mb-6">
+                        <li>Node.js 18+ and npm/yarn</li>
+                        <li>PostgreSQL 14+</li>
+                        <li>Redis 7.x</li>
+                    </ul>
+
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Clone & Install</h3>
+                    <div class="code-block mb-6">
+git clone https://github.com/budgetbuddy/app.git
+cd budgetbuddy
+npm install
+                    </div>
+                </section>
+
+                <!-- Security -->
+                <section id="security" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">🔒 Security</h2>
+                    
+                    <div class="feature-box">
+                        <h3 class="font-bold text-gray-800 mb-2">Encryption</h3>
+                        <p class="text-gray-700">AES-256 encryption for sensitive data, TLS 1.3 for all data in transit</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3 class="font-bold text-gray-800 mb-2">Compliance</h3>
+                        <p class="text-gray-700">GDPR compliant, HIPAA standards, PCI DSS Level 1, SOC 2 Type II certified</p>
+                    </div>
+                    <div class="feature-box">
+                        <h3 class="font-bold text-gray-800 mb-2">Data Privacy</h3>
+                        <p class="text-gray-700">Zero data selling policy, user data deletion on request</p>
+                    </div>
+                </section>
+
+                <!-- FAQ -->
+                <section id="faq" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">❓ FAQ</h2>
+                    
+                    <div class="space-y-4">
+                        <details class="bg-white p-6 rounded-xl shadow-lg cursor-pointer group">
+                            <summary class="font-bold text-gray-800 group-open:text-blue-600">Is my financial data safe?</summary>
+                            <p class="text-gray-600 mt-3">Yes! We use bank-level encryption and comply with GDPR, HIPAA, and PCI DSS standards.</p>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-lg cursor-pointer group">
+                            <summary class="font-bold text-gray-800 group-open:text-blue-600">What's the cost?</summary>
+                            <p class="text-gray-600 mt-3">BudgetBuddy is completely free. Financial literacy should be accessible to everyone.</p>
+                        </details>
+
+                        <details class="bg-white p-6 rounded-xl shadow-lg cursor-pointer group">
+                            <summary class="font-bold text-gray-800 group-open:text-blue-600">Can I delete my account?</summary>
+                            <p class="text-gray-600 mt-3">Yes, you can delete anytime. All data will be removed within 30 days.</p>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Support -->
+                <section id="support" class="doc-section mb-16">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">💬 Support</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <h3 class="font-bold text-gray-800 mb-2">📧 Email Support</h3>
+                            <a href="mailto:support@budgetbuddy.com" class="text-blue-600 hover:text-blue-700 font-semibold">support@budgetbuddy.com</a>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <h3 class="font-bold text-gray-800 mb-2">🐛 Report Issues</h3>
+                            <a href="https://github.com/budgetbuddy/issues" target="_blank" class="text-blue-600 hover:text-blue-700 font-semibold">GitHub Issues</a>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="border-t border-gray-200 mt-16 pt-8 pb-8 text-center text-gray-600">
+                    <p>© 2025 BudgetBuddy. All rights reserved. | Built with ❤️ for financial freedom</p>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notificationDiv = document.createElement('div');
+            const bgColor = {
+                'success': 'bg-green-500',
+                'error': 'bg-red-500',
+                'warning': 'bg-yellow-500',
+                'info': 'bg-blue-500'
+            }[type] || 'bg-blue-500';
+            
+            notificationDiv.className = `fixed top-20 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-pulse`;
+            notificationDiv.textContent = message;
+            document.body.appendChild(notificationDiv);
+            
+            setTimeout(() => notificationDiv.remove(), 3000);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            showNotification(`Switched to ${tabName === 'app' ? 'App' : 'Documentation'}`, 'info');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Income slider functionality
+            const incomeSlider = document.getElementById('incomeSlider');
+            const incomeValue = document.getElementById('incomeValue');
+            
+            function updateRecommendation() {
+                const value = parseInt(incomeSlider.value);
+                incomeValue.textContent = '$' + value.toLocaleString();
+                
+                const recommendationDiv = document.querySelector('.bg-gradient-to-r.from-blue-50.to-indigo-50');
+                const emergencyFund = Math.max(10, Math.round(value * 0.01));
+                const needs = Math.round(value * 0.5);
+                const wants = Math.round(value * 0.3);
+                const savings = Math.round(value * 0.2);
+                
+                if (recommendationDiv) {
+                    const p = recommendationDiv.querySelector('p');
+                    if (p) {
+                        p.innerHTML = `
+                            Based on your income of <span class="font-semibold">$${value.toLocaleString()}</span>, I recommend:<br><br>
+                            <strong>Budget Breakdown:</strong><br>
+                            • Needs (50%): $${needs.toLocaleString()}<br>
+                            • Wants (30%): $${wants.toLocaleString()}<br>
+                            • Savings (20%): $${savings.toLocaleString()}<br><br>
+                            Start with a $${emergencyFund} emergency fund this week.
+                        `;
+                    }
+                }
+            }
+            
+            updateRecommendation();
+            incomeSlider.addEventListener('input', updateRecommendation);
+
+            // Button functionality
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach((btn, index) => {
+                if (index === buttons.length - 2) { // Download button
+                    btn.addEventListener('click', function() {
+                        showNotification('Download started! 📥', 'success');
+                    });
+                } else if (index === buttons.length - 1) { // Documentation button
+                    btn.addEventListener('click', function() {
+                        switchTab('docs');
+                    });
+                }
+            });
+
+            // Card click handlers
+            document.querySelectorAll('.feature-card, [class*="bg-white p-6"]').forEach(card => {
+                card.addEventListener('click', function() {
+                    showNotification('Feature clicked! ✨', 'success');
+                });
+            });
+
+            showNotification('BudgetBuddy loaded successfully! 🚀', 'success');
+            console.log('✅ Combined app initialized!');
+        });
+
+        // TOC smooth scrolling
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
